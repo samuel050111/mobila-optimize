@@ -98,4 +98,22 @@ fun Context.openSettings(action: String): Boolean {
     } catch (_: Exception) {
         try {
             startActivity(Intent(Settings.ACTION_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
-        } catch (_: Exception)
+        } catch (_: Exception) { }
+        false
+    }
+}
+
+private const val PREFS = "mobila_history"
+
+fun addHistory(ctx: Context, text: String) {
+    val sp = ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+    val stamp = java.text.SimpleDateFormat("dd/MM HH:mm", java.util.Locale.getDefault()).format(java.util.Date())
+    val old = sp.getString("items", "") ?: ""
+    val list = (listOf("$stamp • $text") + old.split("\n").filter { it.isNotBlank() }).take(40)
+    sp.edit().putString("items", list.joinToString("\n")).apply()
+}
+
+fun readHistory(ctx: Context): List<String> {
+    val sp = ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+    return (sp.getString("items", "") ?: "").split("\n").filter { it.isNotBlank() }
+}
